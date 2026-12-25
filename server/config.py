@@ -14,7 +14,7 @@ class Settings:
     CLOUDINARY_API_KEY = os.getenv("CLOUDINARY_API_KEY", "").strip('"').strip("'")
     CLOUDINARY_API_SECRET = os.getenv("CLOUDINARY_API_SECRET", "").strip('"').strip("'")
 
-    PORT = int(os.getenv("PORT", "8000"))
+    PORT = int(os.getenv("PORT", "5000"))
     HOST = os.getenv("HOST", "0.0.0.0")
 
 

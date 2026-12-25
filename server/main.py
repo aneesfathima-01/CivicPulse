@@ -22,9 +22,11 @@ app = FastAPI(
 )
 
 # Enable CORS for React Frontend
+frontend_origins_str = os.getenv("FRONTEND_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
+frontend_origins = [origin.strip() for origin in frontend_origins_str.split(",") if origin.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=frontend_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
