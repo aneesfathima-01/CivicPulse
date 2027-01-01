@@ -26,6 +26,9 @@ import EmptyState from '../components/ui/EmptyState';
 import { CATEGORIES, categoryById } from '../lib/status';
 import { formatRelativeTime } from '../lib/format';
 import { DUMMY_REPORTS, MockReport } from '../lib/dummyData';
+import { useIsAdmin } from '../hooks/useIsAdmin';
+import { deleteIssue } from '../lib/agents';
+import { useToast } from '../contexts/ToastContext';
 
 const DISTANCE_KM = (lat1: number, lng1: number, lat2: number, lng2: number) => {
   const R = 6371;
@@ -39,13 +42,32 @@ const DISTANCE_KM = (lat1: number, lng1: number, lat2: number, lng2: number) => 
 
 export default function Home() {
   const { user } = useAuth();
+  const { isAdmin } = useIsAdmin();
+  const { success, error: toastError } = useToast();
   const [reports, setReports] = useState<any[]>(DUMMY_REPORTS);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   // Default to central Delhi coordinates where dummy reports are clustered
   const [center, setCenter] = useState<[number, number]>([28.6139, 77.209]);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [loading, setLoading] = useState(false);
+
+  const handleDelete = async (issueId: string) => {
+    if (!user || deletingId) return;
+    try {
+      setDeletingId(issueId);
+      const idToken = await user.getIdToken();
+      await deleteIssue(issueId, idToken);
+      setReports((prev) => prev.filter((r) => r.id !== issueId));
+      success('Issue deleted', 'The report has been permanently removed.');
+    } catch (e: any) {
+      console.error('Delete failed:', e);
+      toastError('Delete failed', e.message || 'Could not delete this issue.');
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   // Attempt user geolocation, fallback gracefully to Delhi center
   useEffect(() => {
@@ -514,7 +536,13 @@ export default function Home() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {filtered.map((report) => (
-                <ComplaintCard key={report.id} report={report} />
+                <ComplaintCard
+                  key={report.id}
+                  report={report}
+                  onDelete={handleDelete}
+                  canDelete={!!user && (!!isAdmin || user.uid === report.reporterId)}
+                  isDeleting={deletingId === report.id}
+                />
               ))}
             </div>
           )}

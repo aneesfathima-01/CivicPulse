@@ -14,6 +14,8 @@ class Settings:
     CLOUDINARY_API_KEY = os.getenv("CLOUDINARY_API_KEY", "").strip('"').strip("'")
     CLOUDINARY_API_SECRET = os.getenv("CLOUDINARY_API_SECRET", "").strip('"').strip("'")
 
+    ADMIN_EMAILS = [e.strip().strip('"').strip("'").lower() for e in os.getenv("ADMIN_EMAILS", "").split(",") if e.strip()]
+
     PORT = int(os.getenv("PORT", "5000"))
     HOST = os.getenv("HOST", "0.0.0.0")
 

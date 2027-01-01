@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Clock, ImageOff } from 'lucide-react';
+import { MapPin, Clock, ImageOff, Trash2 } from 'lucide-react';
 import { categoryById, severityLabel, severityColor } from '../lib/status';
 import { formatRelativeTime } from '../lib/format';
 
@@ -8,6 +8,9 @@ interface ComplaintCardProps {
   report: any;
   showImage?: boolean;
   onUpvote?: (id: string) => void;
+  onDelete?: (id: string) => void;
+  canDelete?: boolean;
+  isDeleting?: boolean;
 }
 
 /** Progress timeline dots for a complaint's lifecycle */
@@ -53,13 +56,14 @@ export function StatusTimeline({ status }: { status: string }) {
   );
 }
 
-export default function ComplaintCard({ report, showImage = true, onUpvote }: ComplaintCardProps) {
+export default function ComplaintCard({ report, showImage = true, onUpvote, onDelete, canDelete = false, isDeleting = false }: ComplaintCardProps) {
   const status = report.status ?? 'reported';
   const sev = report.severityScore ?? 5;
   const cat = categoryById(report.category);
 
   const [upvoted, setUpvoted] = useState(false);
   const [upvoteCount, setUpvoteCount] = useState<number>(report.upvotes ?? Math.floor(10 + Math.random() * 30));
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const handleUpvote = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -72,6 +76,22 @@ export default function ComplaintCard({ report, showImage = true, onUpvote }: Co
       setUpvoteCount((c) => c + 1);
     }
     if (onUpvote) onUpvote(report.id);
+  };
+
+  const handleDeleteClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (confirmingDelete && onDelete) {
+      onDelete(report.id);
+    } else {
+      setConfirmingDelete(true);
+    }
+  };
+
+  const handleCancelDelete = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setConfirmingDelete(false);
   };
 
   const statusBorderColor =
@@ -189,6 +209,38 @@ export default function ComplaintCard({ report, showImage = true, onUpvote }: Co
                 <span>▲</span>
                 <span>{upvoteCount}</span>
               </button>
+
+              {/* Delete (owner/admin only) */}
+              {canDelete && onDelete && (
+                confirmingDelete ? (
+                  <span className="inline-flex items-center gap-1 shrink-0">
+                    <button
+                      onClick={handleCancelDelete}
+                      disabled={isDeleting}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] font-mono text-[10px] bg-[#111111] text-[#888888] border border-[#222222] hover:text-[#F5F5F5] transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      NO
+                    </button>
+                    <button
+                      onClick={handleDeleteClick}
+                      disabled={isDeleting}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] font-mono text-[10px] bg-[#EF4444]/10 text-[#EF4444] border border-[#EF4444]/50 hover:bg-[#EF4444]/20 transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      {isDeleting ? '…' : 'YES'}
+                    </button>
+                  </span>
+                ) : (
+                  <button
+                    onClick={handleDeleteClick}
+                    disabled={isDeleting}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] font-mono text-[11px] bg-[#111111] text-[#555555] border border-[#222222] hover:text-[#EF4444] hover:border-[#EF4444]/50 transition-colors cursor-pointer disabled:opacity-50"
+                    title="Delete this issue"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </button>
+                )
+              )}
             </div>
           </div>
         </div>

@@ -13,7 +13,7 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from server.config import settings
-from server.routes import agent_router, upload_router
+from server.routes import agent_router, upload_router, issue_router
 
 app = FastAPI(
     title="Civic Pulse Python Multi-Agent Workflow Backend",
@@ -35,6 +35,7 @@ app.add_middleware(
 # Register Routers
 app.include_router(agent_router)
 app.include_router(upload_router)
+app.include_router(issue_router)
 
 @app.get("/")
 async def root():

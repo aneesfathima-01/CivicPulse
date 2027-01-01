@@ -149,3 +149,18 @@ export const predictWardTrend = async (recentReports: RecentReportItem[]): Promi
   }
   return data.data;
 };
+
+export const deleteIssue = async (issueId: string, idToken: string): Promise<{ success: boolean; id: string }> => {
+  const response = await fetch(`${API_BASE_URL}/issues/${issueId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${idToken}`,
+    },
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.detail || data.message || "Failed to delete issue.");
+  }
+  return data;
+};
